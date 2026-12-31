@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rose 约束优化平台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">AI Native Constraint Optimization</p>
+      <h1>Rose 约束优化平台</h1>
+    </div>
+    <div class="topbar-meta">
+      <span id="modelerBadge" class="badge">建模器加载中</span>
+      <label class="actor-field">操作人
+        <input id="actorInput" value="王辉" />
+      </label>
+    </div>
+  </header>
+
+  <section class="split-banner">
+    <article>
+      <h2>AI 建模</h2>
+      <p>理解业务，抽取变量与约束，生成优化模型。</p>
+    </article>
+    <article>
+      <h2>CP-SAT 求解</h2>
+      <p>对通过校验并完成审阅的模型做确定性求解。</p>
+    </article>
+    <article>
+      <h2>平台治理</h2>
+      <p>负责版本、调度、结果交付与系统集成。</p>
+    </article>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="workspace">提交与审阅</button>
+    <button class="tab" data-tab="jobs">求解任务</button>
+    <button class="tab" data-tab="governance">模型治理</button>
+    <button class="tab" data-tab="integrate">集成接口</button>
+  </nav>
+
+  <main>
+    <section id="tab-workspace" class="panel active">
+      <div class="grid-2">
+        <article class="card">
+          <h3>提交业务问题</h3>
+          <p class="hint">用自然语言描述目标、资源和规则。平台会生成结构化模型，求解前必须人工确认。</p>
+          <textarea id="problemText" rows="8" placeholder="例如：请为 6 名护士安排未来 7 天的班次……"></textarea>
+          <div class="actions">
+            <button id="btnFromText" class="primary">生成模型</button>
+          </div>
+          <h4>内置演示场景</h4>
+          <div id="demoList" class="demo-list"></div>
+        </article>
+
+        <article class="card">
+          <h3>当前模型</h3>
+          <div id="modelEmpty" class="empty">尚未生成模型。请提交问题或加载演示场景。</div>
+          <div id="modelView" class="hidden">
+            <div class="kv"><span>模型</span><strong id="modelName"></strong></div>
+            <div class="kv"><span>版本</span><strong id="modelVersion"></strong></div>
+            <div class="kv"><span>来源</span><strong id="modelSource"></strong></div>
+            <div class="kv"><span>校验</span><strong id="modelValidation"></strong></div>
+            <div class="kv"><span>审阅</span><strong id="modelReview"></strong></div>
+            <ul id="modelNotes" class="notes"></ul>
+            <div class="actions wrap">
+              <button id="btnValidate">重新校验</button>
+              <button id="btnApprove" class="primary">批准求解</button>
+              <button id="btnReject">驳回</button>
+              <button id="btnSolve" class="primary">提交求解</button>
+            </div>
+            <label class="inline">求解时限（秒）
+              <input id="timeLimit" type="number" min="1" max="60" value="10" />
+            </label>
+          </div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <h3>模型审阅</h3>
+          <button id="btnSaveIr">保存为新版本</button>
+        </div>
+        <p class="hint">可直接修订 JSON。保存后会生成新版本，并重新进入待审阅状态。</p>
+        <div class="review-grid">
+          <div>
+            <h4>变量</h4>
+            <div id="varTable" class="table-wrap"></div>
+            <h4>约束</h4>
+            <div id="constraintTable" class="table-wrap"></div>
+            <h4>目标</h4>
+            <div id="objectiveBox" class="muted"></div>
+          </div>
+          <div>
+            <h4>IR JSON</h4>
+            <textarea id="irEditor" rows="24" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="tab-jobs" class="panel">
+      <article class="card">
+        <div class="card-head">
+          <h3>求解任务</h3>
+          <button id="btnRefreshJobs">刷新</button>
+        </div>
+        <div id="jobTable" class="table-wrap"></div>
+      </article>
+      <article class="card">
+        <h3>求解结果</h3>
+        <div id="resultEmpty" class="empty">选择一个已完成任务查看结果。</div>
+        <div id="resultView" class="hidden">
+          <div class="kv"><span>任务</span><strong id="resultJob"></strong></div>
+          <div class="kv"><span>状态</span><strong id="resultStatus"></strong></div>
+          <div class="kv"><span>目标值</span><strong id="resultObjective"></strong></div>
+          <div class="kv"><span>耗时</span><strong id="resultTime"></strong></div>
+          <p id="resultMessage" class="hint"></p>
+          <div id="hintBox"></div>
+          <h4>业务解读</h4>
+          <div id="businessResult"></div>
+          <h4>变量赋值</h4>
+          <div id="assignmentTable" class="table-wrap"></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="tab-governance" class="panel">
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <h3>模型版本</h3>
+            <button id="btnRefreshModels">刷新</button>
+          </div>
+          <div id="govModels" class="table-wrap"></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <h3>审计日志</h3>
+            <button id="btnRefreshAudit">刷新</button>
+          </div>
+          <div id="auditTable" class="table-wrap"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="tab-integrate" class="panel">
+      <article class="card">
+        <h3>REST 集成</h3>
+        <p class="hint">业务系统可通过 REST API 提交问题、审阅模型、查询任务与结果。完整字段见 <code>/docs</code>。</p>
+        <pre class="code">POST /api/models/from-text
+POST /api/models/{id}/versions/{v}/review
+POST /api/models/{id}/versions/{v}/solve
+GET  /api/jobs/{job_id}</pre>
+      </article>
+      <article class="card">
+        <h3>Webhook 桩</h3>
+        <p class="hint">求解完成后，平台会向已登记地址 POST 结果。v1 记录投递状态，失败不回滚求解。</p>
+        <div class="actions">
+          <input id="webhookUrl" placeholder="https://example.com/hooks/rose" />
+          <button id="btnRegisterWebhook" class="primary">登记</button>
+        </div>
+        <div id="webhookTable" class="table-wrap"></div>
+      </article>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
