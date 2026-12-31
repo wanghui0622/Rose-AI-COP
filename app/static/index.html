@@ -9,8 +9,9 @@
 <body>
   <header class="topbar">
     <div>
-      <p class="eyebrow">AI Native Constraint Optimization</p>
+      <p class="eyebrow">演示版</p>
       <h1>Rose 约束优化平台</h1>
+      <p class="lead">先描述业务问题，再确认模型，最后查看求解结果。</p>
     </div>
     <div class="topbar-meta">
       <span id="modelerBadge" class="badge">建模器加载中</span>
@@ -20,84 +21,130 @@
     </div>
   </header>
 
-  <section class="split-banner">
-    <article>
-      <h2>AI 建模</h2>
-      <p>理解业务，抽取变量与约束，生成优化模型。</p>
-    </article>
-    <article>
-      <h2>CP-SAT 求解</h2>
-      <p>对通过校验并完成审阅的模型做确定性求解。</p>
-    </article>
-    <article>
-      <h2>平台治理</h2>
-      <p>负责版本、调度、结果交付与系统集成。</p>
-    </article>
-  </section>
+  <ol id="stepper" class="stepper" aria-label="使用步骤">
+    <li class="step active" data-step="1"><span>1</span>提出问题</li>
+    <li class="step" data-step="2"><span>2</span>审阅模型</li>
+    <li class="step" data-step="3"><span>3</span>确认求解</li>
+    <li class="step" data-step="4"><span>4</span>查看结果</li>
+  </ol>
+
+  <div id="nextStep" class="next-step">
+    <strong>现在该做什么</strong>
+    <p id="nextStepText">选择一个演示场景，或用自己的话描述问题，然后生成模型。</p>
+  </div>
 
   <nav class="tabs">
-    <button class="tab active" data-tab="workspace">提交与审阅</button>
-    <button class="tab" data-tab="jobs">求解任务</button>
-    <button class="tab" data-tab="governance">模型治理</button>
-    <button class="tab" data-tab="integrate">集成接口</button>
+    <button class="tab active" data-tab="workspace">开始优化</button>
+    <button class="tab" data-tab="jobs">历史任务</button>
+    <button class="tab" data-tab="governance">版本与审计</button>
+    <button class="tab" data-tab="integrate">系统对接</button>
   </nav>
 
   <main>
     <section id="tab-workspace" class="panel active">
-      <div class="grid-2">
-        <article class="card">
-          <h3>提交业务问题</h3>
-          <p class="hint">用自然语言描述目标、资源和规则。平台会生成结构化模型，求解前必须人工确认。</p>
-          <textarea id="problemText" rows="8" placeholder="例如：请为 6 名护士安排未来 7 天的班次……"></textarea>
+      <article class="card" id="stepAsk">
+        <div class="section-kicker">第 1 步</div>
+        <h3>你要解决什么问题？</h3>
+        <p class="hint">第一次使用建议直接点演示场景。平台会抽出变量、约束和目标，但不会立刻求解。</p>
+        <div id="demoList" class="demo-list"></div>
+        <details class="more-box">
+          <summary>或者自己描述问题</summary>
+          <textarea id="problemText" rows="5" placeholder="例如：请为 6 名护士安排未来 7 天的班次，每天早班至少 2 人……"></textarea>
           <div class="actions">
-            <button id="btnFromText" class="primary">生成模型</button>
+            <button id="btnFromText" class="primary">根据描述生成模型</button>
           </div>
-          <h4>内置演示场景</h4>
-          <div id="demoList" class="demo-list"></div>
-        </article>
+        </details>
+      </article>
 
-        <article class="card">
-          <h3>当前模型</h3>
-          <div id="modelEmpty" class="empty">尚未生成模型。请提交问题或加载演示场景。</div>
-          <div id="modelView" class="hidden">
-            <div class="kv"><span>模型</span><strong id="modelName"></strong></div>
-            <div class="kv"><span>版本</span><strong id="modelVersion"></strong></div>
-            <div class="kv"><span>来源</span><strong id="modelSource"></strong></div>
-            <div class="kv"><span>校验</span><strong id="modelValidation"></strong></div>
-            <div class="kv"><span>审阅</span><strong id="modelReview"></strong></div>
-            <ul id="modelNotes" class="notes"></ul>
-            <div class="actions wrap">
-              <button id="btnValidate">重新校验</button>
-              <button id="btnApprove" class="primary">批准求解</button>
-              <button id="btnReject">驳回</button>
-              <button id="btnSolve" class="primary">提交求解</button>
-            </div>
-            <label class="inline">求解时限（秒）
-              <input id="timeLimit" type="number" min="1" max="60" value="10" />
-            </label>
-          </div>
-        </article>
-      </div>
-
-      <article class="card">
+      <article class="card" id="stepReview">
+        <div class="section-kicker">第 2 步</div>
         <div class="card-head">
-          <h3>模型审阅</h3>
-          <button id="btnSaveIr">保存为新版本</button>
+          <h3>请确认平台理解得对不对</h3>
+          <button id="btnSaveIr">保存修改</button>
         </div>
-        <p class="hint">可直接修订 JSON。保存后会生成新版本，并重新进入待审阅状态。</p>
-        <div class="review-grid">
-          <div>
-            <h4>变量</h4>
+        <div id="modelEmpty" class="empty">生成模型后，这里会用业务语言列出要决定的事项、必须遵守的规则和优化目标。</div>
+        <div id="modelView" class="hidden">
+          <div class="summary-grid">
+            <div><span>当前模型</span><strong id="modelName"></strong></div>
+            <div><span>版本</span><strong id="modelVersion"></strong></div>
+            <div><span>来源</span><strong id="modelSource"></strong></div>
+            <div><span>校验</span><strong id="modelValidation"></strong></div>
+            <div><span>审阅</span><strong id="modelReview"></strong></div>
+          </div>
+          <ul id="modelNotes" class="notes"></ul>
+
+          <div class="review-block">
+            <h4>要决定什么</h4>
+            <p id="decisionSummary" class="hint"></p>
             <div id="varTable" class="table-wrap"></div>
-            <h4>约束</h4>
-            <div id="constraintTable" class="table-wrap"></div>
-            <h4>目标</h4>
-            <div id="objectiveBox" class="muted"></div>
           </div>
-          <div>
-            <h4>IR JSON</h4>
-            <textarea id="irEditor" rows="24" spellcheck="false"></textarea>
+          <div class="review-block">
+            <h4>必须遵守什么</h4>
+            <div id="constraintTable" class="table-wrap tall"></div>
           </div>
+          <div class="review-block">
+            <h4>优化目标</h4>
+            <div id="objectiveBox" class="objective-box"></div>
+          </div>
+
+          <details class="more-box">
+            <summary>查看或编辑底层模型 JSON（高级）</summary>
+            <p class="hint">只有需要改字段时才打开。保存后会生成新版本，需要重新确认。</p>
+            <textarea id="irEditor" rows="16" spellcheck="false"></textarea>
+          </details>
+
+          <div class="decision-bar">
+            <p id="reviewPrompt">请核对上面的规则。确认无误后批准，平台才会求解。</p>
+            <div class="actions wrap">
+              <button id="btnValidate">重新检查模型</button>
+              <button id="btnReject">理解有误，驳回</button>
+              <button id="btnApprove" class="primary">确认无误，批准求解</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" id="stepSolve">
+        <div class="section-kicker">第 3 步</div>
+        <h3>交给求解器计算</h3>
+        <p class="hint">求解器只处理已经批准的模型，并在时限内寻找最优或可行方案。</p>
+        <div class="solve-row">
+          <label class="inline">最长计算时间（秒）
+            <input id="timeLimit" type="number" min="1" max="60" value="10" />
+          </label>
+          <button id="btnSolve" class="primary" disabled>开始求解</button>
+        </div>
+        <p id="solveHint" class="hint">请先完成第 2 步的模型确认。</p>
+      </article>
+
+      <article class="card" id="stepResult">
+        <div class="section-kicker">第 4 步</div>
+        <h3>求解结果</h3>
+        <div id="resultEmpty" class="empty">求解完成后，这里会先给出业务方案，再提供技术明细。</div>
+        <div id="resultView" class="hidden">
+          <div class="result-hero">
+            <div>
+              <span>结论</span>
+              <strong id="resultStatus"></strong>
+            </div>
+            <div>
+              <span>目标值</span>
+              <strong id="resultObjective"></strong>
+            </div>
+            <div>
+              <span>计算耗时</span>
+              <strong id="resultTime"></strong>
+            </div>
+          </div>
+          <p id="resultMessage" class="hint"></p>
+          <p class="sr-only" id="resultJob"></p>
+          <div id="hintBox"></div>
+          <h4>建议方案</h4>
+          <div id="businessResult"></div>
+          <details class="more-box">
+            <summary>查看全部变量取值（技术明细）</summary>
+            <div id="assignmentTable" class="table-wrap tall"></div>
+          </details>
         </div>
       </article>
     </section>
@@ -105,26 +152,11 @@
     <section id="tab-jobs" class="panel">
       <article class="card">
         <div class="card-head">
-          <h3>求解任务</h3>
+          <h3>历史求解任务</h3>
           <button id="btnRefreshJobs">刷新</button>
         </div>
-        <div id="jobTable" class="table-wrap"></div>
-      </article>
-      <article class="card">
-        <h3>求解结果</h3>
-        <div id="resultEmpty" class="empty">选择一个已完成任务查看结果。</div>
-        <div id="resultView" class="hidden">
-          <div class="kv"><span>任务</span><strong id="resultJob"></strong></div>
-          <div class="kv"><span>状态</span><strong id="resultStatus"></strong></div>
-          <div class="kv"><span>目标值</span><strong id="resultObjective"></strong></div>
-          <div class="kv"><span>耗时</span><strong id="resultTime"></strong></div>
-          <p id="resultMessage" class="hint"></p>
-          <div id="hintBox"></div>
-          <h4>业务解读</h4>
-          <div id="businessResult"></div>
-          <h4>变量赋值</h4>
-          <div id="assignmentTable" class="table-wrap"></div>
-        </div>
+        <p class="hint">这里保留每次求解记录。点“查看方案”可回到结果。</p>
+        <div id="jobTable" class="table-wrap tall"></div>
       </article>
     </section>
 
@@ -135,33 +167,35 @@
             <h3>模型版本</h3>
             <button id="btnRefreshModels">刷新</button>
           </div>
-          <div id="govModels" class="table-wrap"></div>
+          <div id="govModels" class="table-wrap tall"></div>
         </article>
         <article class="card">
           <div class="card-head">
-            <h3>审计日志</h3>
+            <h3>谁改过什么</h3>
             <button id="btnRefreshAudit">刷新</button>
           </div>
-          <div id="auditTable" class="table-wrap"></div>
+          <div id="auditTable" class="table-wrap tall"></div>
         </article>
       </div>
     </section>
 
     <section id="tab-integrate" class="panel">
       <article class="card">
-        <h3>REST 集成</h3>
-        <p class="hint">业务系统可通过 REST API 提交问题、审阅模型、查询任务与结果。完整字段见 <code>/docs</code>。</p>
-        <pre class="code">POST /api/models/from-text
-POST /api/models/{id}/versions/{v}/review
-POST /api/models/{id}/versions/{v}/solve
-GET  /api/jobs/{job_id}</pre>
+        <h3>给业务系统的接口</h3>
+        <p class="hint">其他系统可以按同样流程提交问题、确认模型、查询结果。完整字段见 <a href="/docs">接口文档</a>。</p>
+        <ol class="api-steps">
+          <li>提交问题：<code>POST /api/models/from-text</code></li>
+          <li>确认模型：<code>POST /api/models/{id}/versions/{v}/review</code></li>
+          <li>启动求解：<code>POST /api/models/{id}/versions/{v}/solve</code></li>
+          <li>读取结果：<code>GET /api/jobs/{job_id}</code></li>
+        </ol>
       </article>
       <article class="card">
-        <h3>Webhook 桩</h3>
-        <p class="hint">求解完成后，平台会向已登记地址 POST 结果。v1 记录投递状态，失败不回滚求解。</p>
+        <h3>结果回调</h3>
+        <p class="hint">求解完成后，平台可向登记地址推送结果。演示版只记录是否送达。</p>
         <div class="actions">
           <input id="webhookUrl" placeholder="https://example.com/hooks/rose" />
-          <button id="btnRegisterWebhook" class="primary">登记</button>
+          <button id="btnRegisterWebhook" class="primary">登记回调地址</button>
         </div>
         <div id="webhookTable" class="table-wrap"></div>
       </article>
