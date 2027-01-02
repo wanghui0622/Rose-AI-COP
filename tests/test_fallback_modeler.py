@@ -14,6 +14,13 @@ def test_fallback_detects_assignment():
     assert draft.ir["metadata"]["scenario"] == "task_assignment"
 
 
+def test_assignment_prompt_with_duty_task_is_not_rostering():
+    from app.demos.assignment import ASSIGNMENT_DEMO
+
+    draft = FallbackModeler().build(ASSIGNMENT_DEMO["example_prompt"])
+    assert draft.ir["metadata"]["scenario"] == "task_assignment"
+
+
 def test_modeling_service_validates_demo():
     draft = ModelingService().from_demo("nurse_rostering")
     assert draft.ir["metadata"]["validation"]["ok"] is True

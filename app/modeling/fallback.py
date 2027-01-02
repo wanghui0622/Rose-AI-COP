@@ -27,16 +27,18 @@ class FallbackModeler:
             "请在求解前人工审阅变量、约束与目标。",
         ]
 
+        if _matches(text, lowered, ("任务分配", "人员分配", "assignment")) or (
+            _matches(text, lowered, ASSIGN_KEYWORDS) and not _matches(text, lowered, ("护士", "排班", "班次", "nurse", "roster"))
+        ):
+            ir = build_assignment_ir()
+            notes.append("已识别为任务分配场景，使用内置五人五项成本矩阵。")
+            return ModelingDraft(ir=ir, source="fallback", notes=notes)
+
         if _matches(text, lowered, ROSTER_KEYWORDS):
             nurses = _extract_count(text, r"(\d+)\s*(名|个)?\s*(护士|护理人员|人)") or 6
             days = _extract_count(text, r"(\d+)\s*天") or 7
             ir = build_rostering_ir(nurses=nurses, days=days)
             notes.append(f"已识别为护士排班场景，参数：{nurses} 名护士、{days} 天。")
-            return ModelingDraft(ir=ir, source="fallback", notes=notes)
-
-        if _matches(text, lowered, ASSIGN_KEYWORDS):
-            ir = build_assignment_ir()
-            notes.append("已识别为任务分配场景，使用内置五人五项成本矩阵。")
             return ModelingDraft(ir=ir, source="fallback", notes=notes)
 
         ir = build_assignment_ir()

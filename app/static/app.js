@@ -6,7 +6,7 @@ const state = {
 };
 
 const LABELS = {
-  source: { demo: "演示场景", fallback: "演示建模", llm: "大模型", manual: "手工修订" },
+  source: { demo: "演示场景", fallback: "演示建模", demo_llm: "LangChain 演示模型", llm: "大模型", manual: "手工修订" },
   validation: { valid: "已通过", invalid: "未通过", pending: "待检查" },
   review: { pending_review: "待确认", approved: "已批准", rejected: "已驳回" },
   job: { queued: "排队中", running: "求解中", succeeded: "已完成", failed: "失败", infeasible: "无可行解" },
@@ -104,7 +104,7 @@ function updateGuide() {
 
 async function loadMeta() {
   const meta = await api("/api/meta");
-  $("modelerBadge").textContent = meta.modeler.llm_enabled ? "已接入大模型" : "当前使用演示建模器";
+  $("modelerBadge").textContent = meta.modeler.llm_enabled ? "LangChain 已接入大模型" : "LangChain 演示模型";
   $("demoList").innerHTML = meta.demos.map((demo) => `
     <div class="demo-item">
       <div>
